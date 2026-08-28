@@ -1,10 +1,12 @@
+import { useGoodCounter, useNeutralCounter, useBadCounter } from "./store"
+
 const Statistics = () => {
-  const good = 0
-  const neutral = 0
-  const bad = 0
-  const all = 0
-  const average = 0
-  const positive = 0
+  const good = useGoodCounter()
+  const neutral = useNeutralCounter()
+  const bad = useBadCounter()
+  const all = (!(good ||neutral || bad)) ? 0 : good + neutral + bad
+  const average = (!(good, neutral, bad)) ? 0 : (good + (bad * -1)) / all
+  const positive = (!(good, neutral, bad)) ? (0 + " %") : (good / all) * 100 + " %"
   
   return (
     <div>

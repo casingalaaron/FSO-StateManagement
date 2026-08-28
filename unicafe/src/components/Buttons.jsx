@@ -1,10 +1,15 @@
+import { useCounterControl } from "./store"
+
 const Buttons = () => {
+  const { voteGood, voteNeutral, voteBad } = useCounterControl()
+
+
   return (
     <div>
       <h2>give feedback</h2>
-      <button>good</button>
-      <button>neutral</button>
-      <button>bad</button>
+      <button onClick={voteGood}>good</button>
+      <button onClick={voteNeutral}>neutral</button>
+      <button onClick={voteBad}>bad</button>
     </div>
   )
 }

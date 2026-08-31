@@ -1,4 +1,4 @@
-const Notification = () => {
+const Notification = ({text}) => {
   const style = {
     border: "solid",
     padding: 10,
@@ -6,9 +6,13 @@ const Notification = () => {
     marginBottom: 10,
   }
 
+  if(!text){
+    return null
+  }
+
   return (
     <div style={style} data-testid="notification">
-      render here notification...
+      {text}
     </div>
   )
 }

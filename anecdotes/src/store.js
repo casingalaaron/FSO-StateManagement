@@ -1,5 +1,7 @@
 
 import { create } from 'zustand'
+import { useShallow } from 'zustand/shallow'
+import anecdoteService from './services/note'
 
 const anecdotesAtStart = [
   'If it hurts, do it more often',
@@ -18,22 +20,59 @@ const asObject = anecdote => ({
   votes: 0
 })
 
-const useAnecdoteStore = create((set) => ({
+const useAnecdoteStore = create((set, get) => ({
   anecdotes: anecdotesAtStart.map(asObject),
+  filter: null,
+  notification: null,
   actions: {
-    voteAnecdote: id => set(
-      state => ({
-         anecdotes: state.anecdotes.map(anecdote => 
-          anecdote.id === id ? { ...anecdote, votes: anecdote.votes + 1} : anecdote)
+    voteAnecdote: async (id) => {
+      const anecdote = get().anecdotes.find(a => a.id === id)
+      const newAnecdote = await anecdoteService.update(
+        id, { ...anecdote, votes: anecdote.votes + 1
       })
-    ),
-    add: anecdote => set(
-      state => ({
-        anecdotes: [...state.anecdotes, {...anecdote, id: getId()}]
-      })
-    )
+      set(state => ({
+        anecdotes: state.anecdotes.map(a => a.id === id ? newAnecdote : a),
+        notification: `you voted '${anecdote.content}'`,
+      }))
+      setTimeout(() => {
+        set(() => ({notification: null}))
+      },5000)
+    },
+    add: async(content) => {
+      const newAnecdote = await anecdoteService.createNew(content)
+      set(state => ({
+        anecdotes: [...state.anecdotes, newAnecdote],
+        notification: `You added '${newAnecdote.content}'`
+      }))
+      setTimeout(() => {
+        set(() => ({notification: null}))
+      }, 2500)
+    },
+    setFilter: value => set(() => ({filter: value})),
+    initialize: async () => {
+      const anecdotes = await anecdoteService.getAll()
+      set(() => ({anecdotes}))
+    },
+    deleteAnecdote : async (id) => {
+      await anecdoteService.Delete(id)
+      set(state => ({
+        anecdotes: state.anecdotes.filter(
+          a => a.id !== id
+        )
+      }))
+    }
   },
 }))
 
-export const useAnecdotes = () => useAnecdoteStore((state) => state.anecdotes)
+export const useAnecdotes = () => 
+  useAnecdoteStore(
+    useShallow(({anecdotes, filter}) => {
+      if(filter){
+        return anecdotes.filter(anecdote =>
+           anecdote.content.toLowerCase().includes(filter.toLowerCase())
+        )
+      }
+      return anecdotes
+  }))
+export const useNotification = () => useAnecdoteStore(state => state.notification)
 export const useAnecdoteAction = () => useAnecdoteStore(state => state.actions)

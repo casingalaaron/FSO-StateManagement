@@ -1,15 +1,13 @@
 import { useAnecdoteAction } from '../store'
 
 const NoteForm = () => {
+
     const {add} = useAnecdoteAction()
 
     const addNotes = (e) => {
         e.preventDefault()
-        const note = {
-        content: e.target.note.value,
-        votes: 0,
-        }
-        add(note)
+        const content = e.target.anecdote.value
+        add(content)
         e.target.reset()
     }
     
@@ -18,7 +16,7 @@ const NoteForm = () => {
             <h2>create new</h2>
             <form onSubmit={addNotes}>
                 <div>
-                    <input data-testid="new" name="note"/>
+                    <input data-testid="new" name="anecdote"/>
                 </div>
                 <button>create</button>
             </form>
